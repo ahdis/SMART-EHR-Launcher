@@ -69,10 +69,12 @@ function LaunchButton() {
     <div className="flex items-center gap-2">
       <CopyButton link={launchUrl.href} title="Copy app launch link" />
 
+      {/* "noopener"/"noreferrer" are intentionally omitted: an app launched in
+          a new tab needs window.opener to reach this launcher via SMART Web
+          Messaging. Messages are only accepted from configured app origins. */}
       <a
         href={launchUrl.href}
         target="_blank"
-        rel="noopener noreferrer"
         className={`${
           validationErrors.length > 0 ? "pointer-events-none" : ""
         }`}

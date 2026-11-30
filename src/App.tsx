@@ -41,6 +41,7 @@ import { ConfigFile } from "@/utils/configFile.ts";
 import ConfigChecker from "@/components/ConfigChecker.tsx";
 import { X } from "lucide-react";
 import PractitionerRoleContextProvider from "./contexts/PractitionerRoleContext";
+import PatientTabsContextProvider from "@/contexts/PatientTabsContext.tsx";
 
 function App() {
   const { config, configIsLoading, configIsValid, loadConfigHasError } =
@@ -124,7 +125,9 @@ function App() {
                 <EncounterContextProvider>
                   <QuestionnaireContextProvider>
                     <PractitionerRoleContextProvider>
-                      <RouterProvider router={router} />
+                      <PatientTabsContextProvider>
+                        <RouterProvider router={router} />
+                      </PatientTabsContextProvider>
                     </PractitionerRoleContextProvider>
                   </QuestionnaireContextProvider>
                 </EncounterContextProvider>

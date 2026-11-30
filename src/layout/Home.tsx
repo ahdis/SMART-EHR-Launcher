@@ -27,6 +27,7 @@ import useConfig from "@/hooks/useConfig.ts";
 import useAusCVDRiskEndpointSync from "@/hooks/useAusCVDRiskEndpointSync.tsx";
 import { useQuestionnaireContextSync } from "@/hooks/useQuestionnaireContextSync.ts";
 import { usePractitionerRoleContextSync } from "@/hooks/usePractitionerRoleContextSync";
+import useSmartWebMessaging from "@/hooks/useSmartWebMessaging.ts";
 
 function Home() {
   const { accessToken, fhirUser } = useContext(FhirServerContext);
@@ -36,6 +37,9 @@ function Home() {
   useQuestionnaireContextSync();
   usePractitionerRoleContextSync();
   useAusCVDRiskEndpointSync();
+
+  // Listens for SMART Web Messaging messages posted by launched apps
+  useSmartWebMessaging();
 
   const { authRequired, oAuthGrantType } = useConfig();
 

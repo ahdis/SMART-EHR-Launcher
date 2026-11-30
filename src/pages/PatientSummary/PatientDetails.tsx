@@ -33,6 +33,8 @@ import PatientEncounters from "@/pages/PatientSummary/PatientTabs/PatientEncount
 import PatientObservations from "@/pages/PatientSummary/PatientTabs/PatientObservations.tsx";
 import PatientMedicationStatements from "@/pages/PatientSummary/PatientTabs/PatientMedicationStatements.tsx";
 import PatientDocumentReferences from "@/pages/PatientSummary/PatientTabs/PatientDocumentReferences.tsx";
+import usePatientTabs from "@/hooks/usePatientTabs.ts";
+import { PatientTab } from "@/contexts/PatientTabsContext.tsx";
 
 interface PatientDetailsProps {
   patient: Patient | null;
@@ -41,9 +43,14 @@ interface PatientDetailsProps {
 function PatientDetails(props: PatientDetailsProps) {
   const { patient } = props;
 
+  const { activeTab, setActiveTab } = usePatientTabs();
+
   return (
     <main className="grid flex-1 items-start gap-4 sm:py-0 md:gap-8">
-      <Tabs defaultValue="profile">
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => setActiveTab(value as PatientTab)}
+      >
         <div className="flex items-center">
           <TabsList>
             <TabsTrigger value="profile" disabled={!patient}>

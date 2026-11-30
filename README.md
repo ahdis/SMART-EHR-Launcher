@@ -26,6 +26,7 @@ Contact **Heath Frankel** <heath@intervise.com.au> to get test user credentials 
 - Easy switching of Patient, user (Practitioner) and Encounter launch context
 - Easy switching of pre-configured SMART apps or manual config of a new SMART app (requires app registration with underlying server)
 - Supports embedded SMART app view within EHR
+- Listens for [SMART Web Messaging](http://hl7.org/fhir/uv/smart-web-messaging/) messages from launched apps (embedded or in a separate browser tab). On `ui.done` the app view is closed and the patient's Document References tab is opened and refreshed, so a DocumentReference just written by the app shows up. `status.handshake` is answered, other message types get a failure response. Messages are only accepted from the origins of the configured app launch URLs.
 
 #### Smart Forms proxy server-specific features:
 - Support Questionnaire launch context in fhirContext. See https://confluence.hl7.org/display/FHIRI/fhirContext+Role+Registry
