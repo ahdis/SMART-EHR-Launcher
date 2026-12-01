@@ -30,6 +30,7 @@ import {
   respondToSmartWebMessage,
   SmartWebMessage,
 } from "@/utils/smartWebMessaging.ts";
+import { closeLaunchedAppIfRequested } from "@/utils/launchedAppWindow.ts";
 
 const PATIENT_SUMMARY_PATH = "/";
 
@@ -43,8 +44,9 @@ const PATIENT_SUMMARY_PATH = "/";
  * - "ui.done": the app finished its work, which for a form-filling app means a
  *   new DocumentReference was written for the current patient. The launcher
  *   closes the app activity (returns to the patient summary if the embedded app
- *   view is open), switches to the "Document References" tab and refetches the
- *   list so that the new document shows up.
+ *   view is open, closes the app's browser tab if its config says so), switches
+ *   to the "Document References" tab and refetches the list so that the new
+ *   document shows up.
  *
  * Everything else is replied to with a failure payload, so apps are not left
  * waiting for a response.
@@ -108,6 +110,11 @@ function useSmartWebMessaging() {
         "App reported that it is done - refreshed the patient's document references",
         { variant: "success" }
       );
+
+      // Close the tab the app was launched into, if its config asked for that.
+      // Done last: the response to the message has already been posted, and
+      // closing the app's tab hands the focus back to this one
+      closeLaunchedAppIfRequested();
     }
 
     function handleSmartWebMessage(

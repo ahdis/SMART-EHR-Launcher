@@ -23,8 +23,12 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip.tsx";
 import useActivePage from "@/hooks/useActivePage.ts";
+import useConfig from "@/hooks/useConfig.ts";
 import useLaunchUrl from "@/hooks/useLaunchUrl.ts";
+import { appClosesOnDone } from "@/utils/configFile.ts";
+import { rememberLaunchedApp } from "@/utils/launchedAppWindow.ts";
 import { ArrowRight, CircleAlert } from "lucide-react";
+import type { MouseEvent } from "react";
 import useLauncherQuery from "../../hooks/useLauncherQuery";
 import { getValidationErrors } from "../../lib/URLValidation";
 
@@ -34,12 +38,40 @@ function LaunchButton() {
 
   const { switchActivePage } = useActivePage();
 
+  const { appList, defaultApp } = useConfig();
+
   const launchUrl = useLaunchUrl(query, launch);
 
   const isEmbeddedView = launch.is_embedded_view;
   const appName = query.app_name !== "" ? query.app_name : "SMART app";
 
   const validationErrors = getValidationErrors(launch, query);
+
+  // Event Handlers
+  function handleLaunchClick(event: MouseEvent<HTMLAnchorElement>) {
+    // A modified click (new window, background tab, ...) is left to the browser.
+    // It gives us no window to keep, so that launch is never closed by us
+    if (
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+
+    // Opened by script on purpose: only a tab that a script opened can be
+    // closed by one again, which is what lets a "ui.done" message close it
+    const appWindow = window.open(launchUrl.href, "_blank");
+
+    rememberLaunchedApp(
+      appWindow,
+      appClosesOnDone(appList, defaultApp, query.launch_url)
+    );
+  }
 
   if (isEmbeddedView) {
     return (
@@ -69,12 +101,16 @@ function LaunchButton() {
     <div className="flex items-center gap-2">
       <CopyButton link={launchUrl.href} title="Copy app launch link" />
 
-      {/* "noopener"/"noreferrer" are intentionally omitted: an app launched in
-          a new tab needs window.opener to reach this launcher via SMART Web
-          Messaging. Messages are only accepted from configured app origins. */}
+      {/* The href keeps the usual link affordances (middle click, "open in new
+          tab", copy); an ordinary click goes through window.open() instead, see
+          handleLaunchClick. "noopener"/"noreferrer" are intentionally omitted
+          either way: an app launched in a new tab needs window.opener to reach
+          this launcher via SMART Web Messaging. Messages are only accepted from
+          configured app origins. */}
       <a
         href={launchUrl.href}
         target="_blank"
+        onClick={handleLaunchClick}
         className={`${
           validationErrors.length > 0 ? "pointer-events-none" : ""
         }`}

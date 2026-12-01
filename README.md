@@ -26,7 +26,7 @@ Contact **Heath Frankel** <heath@intervise.com.au> to get test user credentials 
 - Easy switching of Patient, user (Practitioner) and Encounter launch context
 - Easy switching of pre-configured SMART apps or manual config of a new SMART app (requires app registration with underlying server)
 - Supports embedded SMART app view within EHR
-- Listens for [SMART Web Messaging](http://hl7.org/fhir/uv/smart-web-messaging/) messages from launched apps (embedded or in a separate browser tab). On `ui.done` the app view is closed and the patient's Document References tab is opened and refreshed, so a DocumentReference just written by the app shows up. `status.handshake` is answered, other message types get a failure response. Messages are only accepted from the origins of the configured app launch URLs.
+- Listens for [SMART Web Messaging](http://hl7.org/fhir/uv/smart-web-messaging/) messages from launched apps (embedded or in a separate browser tab). On `ui.done` the app view is closed (including the app's browser tab, for an app configured with `closeOnDone`) and the patient's Document References tab is opened and refreshed, so a DocumentReference just written by the app shows up. `status.handshake` is answered, other message types get a failure response. Messages are only accepted from the origins of the configured app launch URLs.
 
 #### Smart Forms proxy server-specific features:
 - Support Questionnaire launch context in fhirContext. See https://confluence.hl7.org/display/FHIRI/fhirContext+Role+Registry
@@ -66,6 +66,8 @@ export interface ConfigFile {
 See [this section](#smart-app-launchs-launch-parameter-config) for `launchParamConfigType` details.
 
 An entry of `appList` (and `defaultApp`) can carry an optional `additionalContext`, a list of `{ "key": string, "value": string }` pairs. They are preset as "Additional Context" in the "App Launch" settings when the app is selected, and are returned in the token response.
+
+An entry can also carry an optional `closeOnDone` (defaults to `false`). With `"closeOnDone": true`, the browser tab the app was launched into is closed once the app reports that it is done with a SMART Web Messaging `ui.done` message. It applies to the launch button of this launcher only: a tab can be closed by script just when a script opened it, so an app opened through a copied launch link, a middle click or a reloaded launcher is left open. An app shown in the embedded view has no tab and is unaffected.
 
 #### Mandatory configs:
 ```

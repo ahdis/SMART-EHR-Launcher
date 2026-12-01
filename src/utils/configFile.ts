@@ -30,6 +30,11 @@ export interface AppConfig {
 
   // (Optional) Key/value pairs preset as "Additional Context" in "App Launch" settings
   additionalContext?: AdditionalContextEntry[];
+
+  // (Optional) Close the app's browser tab when it reports that it is done via
+  // a SMART Web Messaging "ui.done" message. Defaults to false, i.e. the tab is
+  // left open. Has no effect on an app shown in the embedded view
+  closeOnDone?: boolean;
 }
 
 export interface ConfigFile {
@@ -162,8 +167,30 @@ export function appConfigIsValid(app: any): app is AppConfig {
             entry &&
             typeof entry.key === "string" &&
             typeof entry.value === "string"
-        )))
+        ))) &&
+    (app.closeOnDone === undefined || typeof app.closeOnDone === "boolean")
   );
+}
+
+/**
+ * Whether the app configured with this launch URL wants its tab closed when it
+ * reports that it is done. An app that is not in the config (a manually
+ * configured launch URL) does not.
+ */
+export function appClosesOnDone(
+  appList: AppConfig[],
+  defaultApp: AppConfig | null | undefined,
+  launchUrl: string
+): boolean {
+  if (launchUrl === "") {
+    return false;
+  }
+
+  const app = [...appList, ...(defaultApp ? [defaultApp] : [])].find(
+    (app) => app.launchUrl === launchUrl
+  );
+
+  return app?.closeOnDone === true;
 }
 
 /**
